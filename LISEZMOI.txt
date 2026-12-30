@@ -1,0 +1,45 @@
+SAFECITY - application + serveur (avec détection IA par la caméra du téléphone)
+================================================================================
+
+CONTENU
+  safecity_run\       l'application Flutter (à ouvrir dans Android Studio ou VS Code)
+  safecity_backend\   le serveur FastAPI + l'IA (YOLOv8-pose, fichier yolov8s-pose.pt fourni)
+
+PRÉREQUIS (à installer une seule fois)
+  - Flutter SDK            (vérifier avec :  flutter doctor)
+  - Python 3.12 ou 3.13    (cocher "Add Python to PATH" à l'installation)
+  - Un téléphone Android avec le "débogage USB" activé, sur le MÊME Wi-Fi que le PC
+
+ÉTAPE 1 - LE SERVEUR  (terminal dans le dossier safecity_backend)
+  python -m venv venv
+  venv\Scripts\activate
+  pip install -r requirements.txt          (long : PyTorch est lourd, patientez)
+  python seed.py                           (crée les comptes de démonstration)
+  python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+  -> Laisser ce terminal ouvert. Vérifier : http://localhost:8000/docs
+  -> Si Windows demande l'autorisation du pare-feu : cliquer "Autoriser".
+
+ÉTAPE 2 - L'APPLICATION  (autre terminal, dossier safecity_run)
+  flutter pub get
+  flutter analyze                          (ne doit afficher aucune erreur)
+  ipconfig                                 (noter l'"Adresse IPv4" du PC, ex. 192.168.1.20)
+  flutter run --dart-define=API_URL=http://192.168.1.20:8000
+
+  Ou depuis l'éditeur : File > Open > dossier safecity_run, puis "Pub get".
+  Sur l'écran de connexion, on peut aussi changer l'adresse du serveur ("modifier").
+
+COMPTES DE DÉMONSTRATION
+  Citoyen                 citoyen@safecity.dz   /  Citoyen123
+  Service d'authenticité  verif@safecity.dz     /  Verif123
+  Administrateur          admin@safecity.dz     /  Admin123
+
+TEST DE LA DÉTECTION IA
+  1. Compte citoyen > bouton "Détection" (barre du bas) > autoriser la caméra > "Démarrer".
+  2. Filmer une scène : une personne qui tombe, ou deux personnes qui se bagarrent pour de faux.
+  3. Compte authenticité > onglet "Alertes IA" > Confirmer.
+  4. Compte administrateur > "À traiter" > mobiliser un service.
+
+EN CAS DE PROBLÈME
+  - "Serveur injoignable" : vérifier l'IP, le Wi-Fi commun, et que le serveur tourne (étape 1).
+  - pip install échoue sur torch : installer Python 3.12 puis refaire "python -m venv venv".
+  - Tests du serveur : python -m pytest -q   (36 tests)
